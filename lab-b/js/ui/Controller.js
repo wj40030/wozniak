@@ -222,14 +222,12 @@ export default class Controller {
     if (!input) return;
     const small = document.createElement('small');
     small.className = 'task-deadline';
-    small.style.display = 'block';
-    small.style.cursor = 'pointer';
     small.title = 'Kliknij, aby zmienić termin';
     if (originalDeadline) {
-      small.style.color = '#666';
+      small.classList.add('has-deadline');
       small.textContent = 'Termin: ' + formatDateTime(new Date(originalDeadline));
     } else {
-      small.style.color = '#999';
+      small.classList.remove('has-deadline');
       small.textContent = 'Termin: —';
     }
     input.replaceWith(small);

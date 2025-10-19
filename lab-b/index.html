@@ -3,70 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <title>Lista zadań</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f2f2f2;
-            padding: 20px;
-        }
-
-        .tasklist-container {
-            max-width: 500px;
-            margin: 0 auto;
-            background: #fff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-        }
-
-        h1 {
-            text-align: center;
-            color: #333;
-        }
-
-        ul.tasklist {
-            list-style: none;
-            padding: 0;
-        }
-
-        li.task-item {
-            padding: 10px;
-            border-bottom: 1px solid #ddd;
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .empty-message {
-            color: #888;
-            text-align: center;
-            padding: 20px 0;
-        }
-        /* Prevent long unbroken task text from expanding the parent */
-        li.task-item {
-            gap: 8px;
-            align-items: flex-start;
-        }
-        .task-content {
-            flex: 1 1 auto;
-            min-width: 0; /* allow flex child to shrink and text to wrap */
-        }
-        .task-text {
-            white-space: normal; /* allow wrapping */
-            overflow-wrap: anywhere; /* modern browsers */
-            word-break: break-word; /* fallback */
-        }
-        .task-deadline {
-            overflow-wrap: anywhere;
-            word-break: break-word;
-        }
-    </style>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="tasklist-container">
     <h1>Moja Lista Zadań</h1>
 
-    <div class="search" style="margin-bottom: 12px;">
-        <input id="search-input" type="search" placeholder="Szukaj zadań..." aria-label="Szukaj zadań" autocomplete="off" style="width:100%;padding:8px;box-sizing:border-box;">
+    <div class="search">
+        <input id="search-input" type="search" placeholder="Szukaj zadań..." aria-label="Szukaj zadań" autocomplete="off">
     </div>
 
     <ul class="tasklist">
@@ -74,11 +18,11 @@
     </ul>
     <div class="empty-message">Brak zadań</div>
 
-    <div class="add-task" style="margin-top: 16px; display: grid; grid-template-columns: 1fr auto; gap: 8px;">
-        <input id="task-input" type="text" placeholder="Wpisz zadanie (3–255 znaków)" aria-label="Nowe zadanie" maxlength="255" style="grid-column: 1 / -1; padding:8px;">
-        <input id="deadline-input" type="datetime-local" aria-label="Termin wykonania" style="padding:8px;">
-        <button id="add-btn" type="button" style="padding:8px 12px;">Dodaj</button>
-        <div id="error" role="alert" aria-live="polite" style="color:#c00; grid-column: 1 / -1; display:none;"></div>
+    <div class="add-task">
+        <input id="task-input" type="text" placeholder="Wpisz zadanie (3–255 znaków)" aria-label="Nowe zadanie" maxlength="255">
+        <input id="deadline-input" type="datetime-local" aria-label="Termin wykonania">
+        <button id="add-btn" type="button">Dodaj</button>
+        <div id="error" role="alert" aria-live="polite"></div>
     </div>
 </div>
 <script type="module" src="app.js"></script>

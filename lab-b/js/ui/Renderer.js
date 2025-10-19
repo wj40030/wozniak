@@ -43,33 +43,27 @@ export default class Renderer {
 
       const small = document.createElement('small');
       small.className = 'task-deadline';
-      small.style.display = 'block';
-      small.style.cursor = 'pointer';
       small.title = 'Kliknij, aby zmienić termin';
       if (task.deadline) {
-        small.style.color = '#666';
+        small.classList.add('has-deadline');
         const d = new Date(task.deadline);
         small.textContent = 'Termin: ' + formatDateTime(d);
       } else {
-        small.style.color = '#999';
+        small.classList.remove('has-deadline');
         small.textContent = 'Termin: —';
       }
       contentDiv.appendChild(small);
 
       const controls = document.createElement('div');
       controls.className = 'task-controls';
-      controls.style.float = 'right';
 
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
+      delBtn.className = 'delete-btn';
       delBtn.setAttribute('data-action', 'delete');
       delBtn.setAttribute('data-id', task.id);
       delBtn.title = 'Usuń';
       delBtn.textContent = '🗑️';
-      delBtn.style.border = 'none';
-      delBtn.style.background = 'transparent';
-      delBtn.style.cursor = 'pointer';
-      delBtn.style.fontSize = '32px';
       controls.appendChild(delBtn);
 
       li.appendChild(contentDiv);
