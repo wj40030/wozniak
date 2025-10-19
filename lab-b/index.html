@@ -2,133 +2,85 @@
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <title>Lista Zadań</title>
+    <title>Lista zadań</title>
     <style>
         body {
             font-family: Arial, sans-serif;
-            background: #f4f4f4;
+            background-color: #f2f2f2;
             padding: 20px;
         }
 
-        .container {
-            max-width: 600px;
+        .tasklist-container {
+            max-width: 500px;
             margin: 0 auto;
             background: #fff;
             padding: 20px;
             border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
         }
 
         h1 {
             text-align: center;
+            color: #333;
         }
 
-        #search {
-            padding: 10px;
-            margin-bottom: 15px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-        }
-
-        ul#taskList {
+        ul.tasklist {
             list-style: none;
             padding: 0;
         }
 
         li.task-item {
             padding: 10px;
-            margin-bottom: 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            background: #f9f9f9;
+            border-bottom: 1px solid #ddd;
             display: flex;
             justify-content: space-between;
-            align-items: center;
         }
 
-        .task-content {
-            flex-grow: 1;
+        .empty-message {
+            color: #888;
+            text-align: center;
+            padding: 20px 0;
         }
-
-        .task-deadline {
-            font-size: 0.9em;
-            color: #666;
-            margin-top: 5px;
-        }
-
-        .task-menu {
-            display: grid;
+        /* Prevent long unbroken task text from expanding the parent */
+        li.task-item {
             gap: 8px;
+            align-items: flex-start;
         }
-
-        .btn {
-            margin-left: 10px;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 4px;
-            cursor: pointer;
+        .task-content {
+            flex: 1 1 auto;
+            min-width: 0; /* allow flex child to shrink and text to wrap */
         }
-        
-        .edit-btn {
+        .task-text {
+            white-space: normal; /* allow wrapping */
+            overflow-wrap: anywhere; /* modern browsers */
+            word-break: break-word; /* fallback */
         }
-
-        .remove-btn {
-            background: #dc3545;
-            color: white;
-        }
-
-        .remove-btn:hover {
-            background: #c82333;
-        }
-
-        .form-group {
-            margin-top: 20px;
-        }
-
-        input[type="text"], input[type="datetime-local"] {
-            padding: 10px;
-            width: calc(100% - 22px);
-            margin-bottom: 10px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-        }
-
-        button {
-            padding: 10px 20px;
-            border: none;
-            background: #28a745;
-            color: white;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #218838;
-        }
-
-        .error {
-            color: red;
-            font-size: 0.9em;
-            margin-bottom: 10px;
+        .task-deadline {
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
     </style>
 </head>
 <body>
-<div class="container">
-    <h1>Lista Zadań</h1>
-    
-    <input type="text" id="search" placeholder="Szukaj zadań..." />
-    
-    <div id="taskListContainer"></div>
-    
-    <div class="form-group">
-        <div class="error" id="error"></div>
-        <input type="text" id="taskInput" placeholder="Treść zadania (3-255 znaków)" />
-        <input type="datetime-local" id="deadlineInput" />
-        <button id="addTaskBtn">Dodaj zadanie</button>
+<div class="tasklist-container">
+    <h1>Moja Lista Zadań</h1>
+
+    <div class="search" style="margin-bottom: 12px;">
+        <input id="search-input" type="search" placeholder="Szukaj zadań..." aria-label="Szukaj zadań" autocomplete="off" style="width:100%;padding:8px;box-sizing:border-box;">
+    </div>
+
+    <ul class="tasklist">
+        <!-- Tutaj będą zadania -->
+    </ul>
+    <div class="empty-message">Brak zadań</div>
+
+    <div class="add-task" style="margin-top: 16px; display: grid; grid-template-columns: 1fr auto; gap: 8px;">
+        <input id="task-input" type="text" placeholder="Wpisz zadanie (3–255 znaków)" aria-label="Nowe zadanie" maxlength="255" style="grid-column: 1 / -1; padding:8px;">
+        <input id="deadline-input" type="datetime-local" aria-label="Termin wykonania" style="padding:8px;">
+        <button id="add-btn" type="button" style="padding:8px 12px;">Dodaj</button>
+        <div id="error" role="alert" aria-live="polite" style="color:#c00; grid-column: 1 / -1; display:none;"></div>
     </div>
 </div>
-
-<script src="script.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
