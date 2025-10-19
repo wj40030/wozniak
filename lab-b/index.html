@@ -2,52 +2,133 @@
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <title>Lista zadań</title>
+    <title>Lista Zadań</title>
     <style>
         body {
             font-family: Arial, sans-serif;
-            background-color: #f2f2f2;
+            background: #f4f4f4;
             padding: 20px;
         }
 
-        .tasklist-container {
-            max-width: 500px;
+        .container {
+            max-width: 600px;
             margin: 0 auto;
             background: #fff;
             padding: 20px;
             border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
 
         h1 {
             text-align: center;
-            color: #333;
         }
 
-        ul.tasklist {
+        #search {
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        ul#taskList {
             list-style: none;
             padding: 0;
         }
 
         li.task-item {
             padding: 10px;
-            border-bottom: 1px solid #ddd;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: #f9f9f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
-        .empty-message {
-            color: #888;
-            text-align: center;
-            padding: 20px 0;
+        .task-content {
+            flex-grow: 1;
+        }
+
+        .task-deadline {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .task-menu {
+            display: grid;
+            gap: 8px;
+        }
+
+        .btn {
+            margin-left: 10px;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .edit-btn {
+        }
+
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .remove-btn:hover {
+            background: #c82333;
+        }
+
+        .form-group {
+            margin-top: 20px;
+        }
+
+        input[type="text"], input[type="datetime-local"] {
+            padding: 10px;
+            width: calc(100% - 22px);
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            background: #28a745;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #218838;
+        }
+
+        .error {
+            color: red;
+            font-size: 0.9em;
+            margin-bottom: 10px;
         }
     </style>
 </head>
 <body>
-<div class="tasklist-container">
-    <h1>Moja Lista Zadań</h1>
-    <ul class="tasklist">
-        <!-- Tutaj będą zadania -->
-    </ul>
-    <div class="empty-message">Brak zadań</div>
+<div class="container">
+    <h1>Lista Zadań</h1>
+    
+    <input type="text" id="search" placeholder="Szukaj zadań..." />
+    
+    <div id="taskListContainer"></div>
+    
+    <div class="form-group">
+        <div class="error" id="error"></div>
+        <input type="text" id="taskInput" placeholder="Treść zadania (3-255 znaków)" />
+        <input type="datetime-local" id="deadlineInput" />
+        <button id="addTaskBtn">Dodaj zadanie</button>
+    </div>
 </div>
+
+<script src="script.js"></script>
 </body>
 </html>
