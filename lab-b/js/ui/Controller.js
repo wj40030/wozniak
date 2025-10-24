@@ -1,6 +1,6 @@
 'use strict';
 
-import Todo from '../core/todo.js';
+import Todo from '../core/Todo.js';
 import { validateText, validateDeadline, toLocalInputValue, formatDateTime, debounce } from '../utils/utils.js';
 
 export default class Controller {

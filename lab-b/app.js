@@ -2,7 +2,7 @@
 
 import Renderer from './js/ui/Renderer.js';
 import Controller from './js/ui/Controller.js';
-import Todo from './js/core/todo.js';
+import Todo from './js/core/Todo.js';
 
 const taskListEl = document.querySelector('.tasklist');
 const emptyMsgEl = document.querySelector('.empty-message');

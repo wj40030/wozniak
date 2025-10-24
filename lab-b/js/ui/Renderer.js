@@ -1,6 +1,6 @@
 'use strict';
 
-import Todo from '../core/todo.js';
+import Todo from '../core/Todo.js';
 import { highlight, formatDateTime } from '../utils/utils.js';
 
 export default class Renderer {
