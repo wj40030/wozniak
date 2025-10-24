@@ -1,0 +1,106 @@
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f2f2f2;
+  padding: 20px;
+}
+
+.tasklist-container {
+  max-width: 500px;
+  margin: 0 auto;
+  background: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+h1 {
+  text-align: center;
+  color: #333;
+}
+
+ul.tasklist {
+  list-style: none;
+  padding: 0;
+}
+
+li.task-item {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.empty-message {
+  color: #888;
+  text-align: center;
+  padding: 20px 0;
+}
+
+.task-content {
+  flex: 1 1 auto;
+  min-width: 0; /* allow flex child to shrink and text to wrap */
+}
+
+.task-text {
+  white-space: normal; /* allow wrapping */
+  overflow-wrap: anywhere; /* modern browsers */
+  word-break: break-word; /* fallback */
+}
+
+.task-deadline {
+  display: block;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  color: #999; /* default when no deadline */
+}
+.task-deadline.has-deadline {
+  color: #666;
+}
+
+/* Search bar */
+.search {
+  margin-bottom: 12px;
+}
+#search-input {
+  width: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+/* Add task form */
+.add-task {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+#task-input {
+  grid-column: 1 / -1;
+  padding: 8px;
+}
+#deadline-input {
+  padding: 8px;
+}
+#add-btn {
+  padding: 8px 12px;
+}
+#error {
+  color: #c00;
+  grid-column: 1 / -1;
+  display: none;
+}
+
+/* Controls */
+.task-controls {
+  float: right;
+}
+.delete-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 32px;
+  line-height: 1;
+}
