@@ -1,7 +1,7 @@
 'use strict';
 
 import Todo from '../core/todo.js';
-import { validateText, validateDeadline, toLocalInputValue, formatDateTime } from '../utils/utils.js';
+import { validateText, validateDeadline, toLocalInputValue, formatDateTime, debounce } from '../utils/utils.js';
 
 export default class Controller {
   constructor(opts){
@@ -17,6 +17,8 @@ export default class Controller {
     this.searchQuery = '';
     this.editingId = null;
 
+    this.onSearch = debounce(this._onSearch.bind(this), 500);
+
     this._bindEvents();
   }
 
@@ -24,7 +26,7 @@ export default class Controller {
     this.addBtnEl.addEventListener('click', ()=> this.onAddTask());
     this.taskInputEl.addEventListener('keydown', (e)=>{ if(e.key==='Enter') this.onAddTask(); });
     this.deadlineInputEl.addEventListener('keydown', (e)=>{ if(e.key==='Enter') this.onAddTask(); });
-    this.searchInputEl.addEventListener('input', ()=> this.onSearch());
+    this.searchInputEl.addEventListener('input', this.onSearch);
 
     this.taskListEl.addEventListener('click', (e)=> this.onListClick(e));
     document.addEventListener('click', (e)=> this.onDocumentClick(e), true);
@@ -34,7 +36,7 @@ export default class Controller {
     this.renderer.render(this.searchQuery);
   }
 
-  onSearch(){
+  _onSearch(){
     this.searchQuery = this.searchInputEl.value.trim();
     this.redraw();
   }

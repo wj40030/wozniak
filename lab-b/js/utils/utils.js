@@ -11,6 +11,14 @@ export function highlight(text, query){
   return escapeHtml(text).replace(re, (m)=>`<mark>${escapeHtml(m)}</mark>`);
 }
 
+export function debounce(fn, wait = 300){
+  let t;
+  return function debounced(...args){
+    clearTimeout(t);
+    t = setTimeout(()=> fn.apply(this, args), wait);
+  };
+}
+
 // Cache Intl formatter
 let dateTimeFormatter;
 function getFormatter(){
