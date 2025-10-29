@@ -2,11 +2,12 @@
 // Depends on abstractions passed in via constructor (Dependency Injection).
 
 export class AppController {
-  constructor({ mapView, geoService, staticMapService, outputView, notifier, config }) {
+  constructor({ mapView, geoService, staticMapService, outputView, puzzleView, notifier, config }) {
     this.mapView = mapView;
     this.geoService = geoService;
     this.staticMapService = staticMapService;
     this.outputView = outputView;
+    this.puzzleView = puzzleView;
     this.notifier = notifier;
     this.config = config;
   }
@@ -16,6 +17,9 @@ export class AppController {
     this.mapView.init();
     if (this.outputView && typeof this.outputView.init === 'function') {
       this.outputView.init();
+    }
+    if (this.puzzleView && typeof this.puzzleView.init === 'function') {
+      this.puzzleView.init();
     }
     // Set initial fallback view
     const { lat, lon } = this.config.fallbackLocation;
@@ -75,6 +79,10 @@ export class AppController {
 
         // Display as grid tiles instead of full image
         const tiles = this.outputView.showTiledFromCanvas(canvas, tilesPerSide, gapPx, { randomize });
+        // Build puzzle grid in the top-right with correctly ordered slots
+        if (this.puzzleView && tiles && tiles.length) {
+          this.puzzleView.buildGrid(tiles, tilesPerSide, gapPx);
+        }
         if (tiles && tiles.length) {
           const { lat, lon, zoom, width, height } = this.mapView.getViewState();
           // Save the original full snapshot as dataUrl for persistence if needed
@@ -101,7 +109,10 @@ export class AppController {
     try {
       const result = await this.outputView.createCanvasFromUrl(url, Math.round(width * scale), Math.round(height * scale));
       if (result && result.canvas) {
-        this.outputView.showTiledFromCanvas(result.canvas, tilesPerSide, gapPx, { randomize });
+        const tiles = this.outputView.showTiledFromCanvas(result.canvas, tilesPerSide, gapPx, { randomize });
+        if (this.puzzleView && tiles && tiles.length) {
+          this.puzzleView.buildGrid(tiles, tilesPerSide, gapPx);
+        }
         const dataUrl = result.canvas.toDataURL('image/png');
         this.savedRaster = {
           dataUrl,

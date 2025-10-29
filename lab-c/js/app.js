@@ -1,6 +1,6 @@
 // Composition root: wires Model, View, and Controller together.
 import { GeolocationService, FallbackLocation, StaticMapService } from './model.js';
-import { MapView, OutputView } from './view.js';
+import { MapView, OutputView, PuzzleView } from './view.js';
 import { AppController } from './controller.js';
 
 class AlertNotifier {
@@ -32,9 +32,10 @@ function bootstrap() {
   const geoService = new GeolocationService();
   const staticMapService = new StaticMapService();
   const outputView = new OutputView({ containerId: 'raster-output' });
+  const puzzleView = new PuzzleView({ containerSelector: '.top__right' });
   const notifier = new AlertNotifier();
 
-  const controller = new AppController({ mapView, geoService, staticMapService, outputView, notifier, config });
+  const controller = new AppController({ mapView, geoService, staticMapService, outputView, puzzleView, notifier, config });
   controller.init();
 }
 

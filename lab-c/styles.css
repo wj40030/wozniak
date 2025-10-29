@@ -36,10 +36,12 @@ html, body {
 
 .top__left, .top__right {
   height: 100%;
+    padding-top: 12px;
 }
 .top__left {
     display: flex;
     flex-direction: column;
+
 }
 #map {
   width: 100%;
@@ -88,4 +90,24 @@ html, body {
   display: block;
   border-radius: 4px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+/* Puzzle area (top right) */
+.top__right {
+  overflow: auto;
+}
+.puzzle-grid {
+  width: 100%;
+}
+.puzzle-slot {
+  border: 2px dashed #bdbdbd;
+  border-radius: 4px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.puzzle-slot--over {
+  border-color: #1976d2;
+  background: #e3f2fd;
 }
