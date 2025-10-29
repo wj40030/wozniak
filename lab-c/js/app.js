@@ -21,7 +21,8 @@ const config = {
   },
   rasterGrid: {
     tilesPerSide: 3,  // x in the requirement: display grid x*x
-    gapPx: 8         // margin between tiles in pixels
+    gapPx: 8,        // margin between tiles in pixels
+    randomize: true   // display tiles in random order to avoid resembling the original
   },
   geoOptions: { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
 };

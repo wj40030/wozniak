@@ -55,6 +55,7 @@ export class AppController {
   async onSaveRasterClick() {
     const tilesPerSide = this.config?.rasterGrid?.tilesPerSide ?? 3;
     const gapPx = this.config?.rasterGrid?.gapPx ?? 8;
+    const randomize = this.config?.rasterGrid?.randomize ?? true;
 
     // Prefer capturing the live Leaflet map into a canvas using leaflet-image on demand
     try {
@@ -73,7 +74,7 @@ export class AppController {
         });
 
         // Display as grid tiles instead of full image
-        const tiles = this.outputView.showTiledFromCanvas(canvas, tilesPerSide, gapPx);
+        const tiles = this.outputView.showTiledFromCanvas(canvas, tilesPerSide, gapPx, { randomize });
         if (tiles && tiles.length) {
           const { lat, lon, zoom, width, height } = this.mapView.getViewState();
           // Save the original full snapshot as dataUrl for persistence if needed
@@ -82,7 +83,7 @@ export class AppController {
             dataUrl,
             url: null,
             createdAt: Date.now(),
-            meta: { lat, lon, zoom, width, height, source: 'leaflet-image', tilesPerSide, gapPx }
+            meta: { lat, lon, zoom, width, height, source: 'leaflet-image', tilesPerSide, gapPx, randomize }
           };
         }
         return; // success path completed
@@ -100,13 +101,13 @@ export class AppController {
     try {
       const result = await this.outputView.createCanvasFromUrl(url, Math.round(width * scale), Math.round(height * scale));
       if (result && result.canvas) {
-        this.outputView.showTiledFromCanvas(result.canvas, tilesPerSide, gapPx);
+        this.outputView.showTiledFromCanvas(result.canvas, tilesPerSide, gapPx, { randomize });
         const dataUrl = result.canvas.toDataURL('image/png');
         this.savedRaster = {
           dataUrl,
           url,
           createdAt: Date.now(),
-          meta: { lat, lon, zoom, width, height, scale, source: 'staticmap', tilesPerSide, gapPx }
+          meta: { lat, lon, zoom, width, height, scale, source: 'staticmap', tilesPerSide, gapPx, randomize }
         };
       }
     } catch (e) {

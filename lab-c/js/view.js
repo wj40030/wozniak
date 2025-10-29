@@ -136,9 +136,12 @@ export class OutputView {
 
   // Slices the source canvas into a tilesPerSide x tilesPerSide grid and displays tiles with gaps.
   // gapPx controls spacing between tiles.
-  showTiledFromCanvas(sourceCanvas, tilesPerSide = 3, gapPx = 8) {
+  // options: { randomize }
+  showTiledFromCanvas(sourceCanvas, tilesPerSide = 3, gapPx = 8, options = {}) {
     if (!this.container) this.init();
     if (!this.container || !sourceCanvas) return [];
+
+    const { randomize = true } = options || {};
 
     // Clear previous content
     this.container.innerHTML = '';
@@ -147,10 +150,11 @@ export class OutputView {
     const w = sourceCanvas.width;
     const h = sourceCanvas.height;
 
-    // Wrapper grid
+    // Wrapper as flexbox to preserve each tile's intrinsic size
     const grid = document.createElement('div');
-    grid.style.display = 'grid';
-    grid.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+    grid.style.display = 'flex';
+    grid.style.flexWrap = 'wrap';
+    grid.style.alignItems = 'flex-start';
     grid.style.gap = `${Math.max(0, gapPx)}px`;
     grid.style.width = '100%';
 
@@ -170,16 +174,25 @@ export class OutputView {
         const tile = document.createElement('canvas');
         tile.width = sWidth;
         tile.height = sHeight;
-        tile.style.width = '100%';
-        tile.style.height = 'auto';
         const ctx = tile.getContext('2d');
         ctx.drawImage(sourceCanvas, sx, sy, sWidth, sHeight, 0, 0, sWidth, sHeight);
-        grid.appendChild(tile);
         tiles.push(tile);
         sx += sWidth;
       }
       sy += sHeight;
     }
+
+    // Randomize tile order if requested
+    const order = [...tiles];
+    if (randomize) {
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+    }
+
+    // Append in (possibly shuffled) order
+    for (const t of order) grid.appendChild(t);
 
     this.container.appendChild(grid);
     return tiles;
