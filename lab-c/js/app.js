@@ -19,6 +19,10 @@ const config = {
   staticMap: {
     scale: 1
   },
+  rasterGrid: {
+    tilesPerSide: 3,  // x in the requirement: display grid x*x
+    gapPx: 8         // margin between tiles in pixels
+  },
   geoOptions: { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
 };
 

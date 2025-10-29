@@ -96,6 +96,26 @@ export class OutputView {
     return { canvas, image: img };
   }
 
+  // Creates and returns an off-DOM canvas drawn from URL, without appending to the container.
+  // Returns a Promise resolving to { canvas, image }.
+  async createCanvasFromUrl(url, width, height) {
+    const img = await new Promise((resolve, reject) => {
+      const image = new Image();
+      image.crossOrigin = 'anonymous';
+      image.onload = () => resolve(image);
+      image.onerror = (e) => reject(e);
+      image.src = url;
+    });
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const cw = Math.max(1, Math.floor(width || img.naturalWidth || 1));
+    const ch = Math.max(1, Math.floor(height || img.naturalHeight || 1));
+    canvas.width = cw;
+    canvas.height = ch;
+    ctx.drawImage(img, 0, 0, cw, ch);
+    return { canvas, image: img };
+  }
+
   // Appends a new canvas to the output and draws the provided canvas into it.
   // Returns the created canvas element.
   showCanvasFromCanvas(sourceCanvas) {
@@ -112,5 +132,56 @@ export class OutputView {
     ctx.drawImage(sourceCanvas, 0, 0);
     this.container.appendChild(canvas);
     return canvas;
+  }
+
+  // Slices the source canvas into a tilesPerSide x tilesPerSide grid and displays tiles with gaps.
+  // gapPx controls spacing between tiles.
+  showTiledFromCanvas(sourceCanvas, tilesPerSide = 3, gapPx = 8) {
+    if (!this.container) this.init();
+    if (!this.container || !sourceCanvas) return [];
+
+    // Clear previous content
+    this.container.innerHTML = '';
+
+    const n = Math.max(1, Math.floor(tilesPerSide));
+    const w = sourceCanvas.width;
+    const h = sourceCanvas.height;
+
+    // Wrapper grid
+    const grid = document.createElement('div');
+    grid.style.display = 'grid';
+    grid.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+    grid.style.gap = `${Math.max(0, gapPx)}px`;
+    grid.style.width = '100%';
+
+    // Base tile sizes and remainders to cover all pixels
+    const baseTw = Math.floor(w / n);
+    const baseTh = Math.floor(h / n);
+    const remW = w - baseTw * n;
+    const remH = h - baseTh * n;
+
+    const tiles = [];
+    let sy = 0;
+    for (let row = 0; row < n; row++) {
+      const sHeight = baseTh + (row === n - 1 ? remH : 0);
+      let sx = 0;
+      for (let col = 0; col < n; col++) {
+        const sWidth = baseTw + (col === n - 1 ? remW : 0);
+        const tile = document.createElement('canvas');
+        tile.width = sWidth;
+        tile.height = sHeight;
+        tile.style.width = '100%';
+        tile.style.height = 'auto';
+        const ctx = tile.getContext('2d');
+        ctx.drawImage(sourceCanvas, sx, sy, sWidth, sHeight, 0, 0, sWidth, sHeight);
+        grid.appendChild(tile);
+        tiles.push(tile);
+        sx += sWidth;
+      }
+      sy += sHeight;
+    }
+
+    this.container.appendChild(grid);
+    return tiles;
   }
 }

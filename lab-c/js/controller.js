@@ -53,6 +53,9 @@ export class AppController {
   }
 
   async onSaveRasterClick() {
+    const tilesPerSide = this.config?.rasterGrid?.tilesPerSide ?? 3;
+    const gapPx = this.config?.rasterGrid?.gapPx ?? 8;
+
     // Prefer capturing the live Leaflet map into a canvas using leaflet-image on demand
     try {
       const map = this.mapView.getMapInstance && this.mapView.getMapInstance();
@@ -68,15 +71,18 @@ export class AppController {
             reject(e);
           }
         });
-        const outCanvas = this.outputView.showCanvasFromCanvas(canvas);
-        if (outCanvas) {
-          const dataUrl = outCanvas.toDataURL('image/png');
+
+        // Display as grid tiles instead of full image
+        const tiles = this.outputView.showTiledFromCanvas(canvas, tilesPerSide, gapPx);
+        if (tiles && tiles.length) {
           const { lat, lon, zoom, width, height } = this.mapView.getViewState();
+          // Save the original full snapshot as dataUrl for persistence if needed
+          const dataUrl = canvas.toDataURL('image/png');
           this.savedRaster = {
             dataUrl,
             url: null,
             createdAt: Date.now(),
-            meta: { lat, lon, zoom, width, height, source: 'leaflet-image' }
+            meta: { lat, lon, zoom, width, height, source: 'leaflet-image', tilesPerSide, gapPx }
           };
         }
         return; // success path completed
@@ -85,21 +91,22 @@ export class AppController {
       // If leaflet-image path failed, fall back to static map below
     }
 
-    // Fallback: use StaticMapService to fetch a raster and draw it into canvas
+    // Fallback: use StaticMapService to fetch a raster and draw it into canvas, then tile it
     if (!this.staticMapService || !this.outputView) return;
     const { lat, lon, zoom, width, height } = this.mapView.getViewState();
     const scale = this.config.staticMap?.scale || 1;
     const url = this.staticMapService.getUrl({ lat, lon, zoom, width, height, scale });
 
     try {
-      const result = await this.outputView.showCanvasFromUrl(url, Math.round(width * scale), Math.round(height * scale));
+      const result = await this.outputView.createCanvasFromUrl(url, Math.round(width * scale), Math.round(height * scale));
       if (result && result.canvas) {
+        this.outputView.showTiledFromCanvas(result.canvas, tilesPerSide, gapPx);
         const dataUrl = result.canvas.toDataURL('image/png');
         this.savedRaster = {
           dataUrl,
           url,
           createdAt: Date.now(),
-          meta: { lat, lon, zoom, width, height, scale, source: 'staticmap' }
+          meta: { lat, lon, zoom, width, height, scale, source: 'staticmap', tilesPerSide, gapPx }
         };
       }
     } catch (e) {
