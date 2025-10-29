@@ -1,0 +1,109 @@
+// Controller layer: coordinates interaction between Model and View.
+// Depends on abstractions passed in via constructor (Dependency Injection).
+
+export class AppController {
+  constructor({ mapView, geoService, staticMapService, outputView, notifier, config }) {
+    this.mapView = mapView;
+    this.geoService = geoService;
+    this.staticMapService = staticMapService;
+    this.outputView = outputView;
+    this.notifier = notifier;
+    this.config = config;
+  }
+
+  init() {
+    // Initialize views
+    this.mapView.init();
+    if (this.outputView && typeof this.outputView.init === 'function') {
+      this.outputView.init();
+    }
+    // Set initial fallback view
+    const { lat, lon } = this.config.fallbackLocation;
+    this.mapView.setView(lat, lon, this.config.defaultZoom || 17);
+
+    // Wire up UI events
+    const btn = document.getElementById(this.config.buttons.currentLocationId);
+    if (btn) {
+      btn.addEventListener('click', () => this.onCurrentLocationClick());
+    }
+    const saveBtn = document.getElementById(this.config.buttons.saveRasterId);
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => this.onSaveRasterClick());
+    }
+  }
+
+  async onCurrentLocationClick() {
+    if (!this.geoService.isSupported()) {
+      this.notifier.notify('Geolocation is not supported in this browser.');
+      return;
+    }
+
+    try {
+      const { latitude, longitude /*, accuracy*/ } = await this.geoService.getCurrentPosition(this.config.geoOptions);
+      this.mapView.setView(latitude, longitude, this.config.defaultZoom || 17);
+    } catch (err) {
+      let msg = 'Failed to retrieve location.';
+      const code = err && typeof err.code === 'number' ? err.code : undefined;
+      if (code === 1) msg = 'Location permission denied.';
+      else if (code === 2) msg = 'Unable to determine location.';
+      else if (code === 3) msg = 'Location request timed out.';
+      else if (err && err.message === 'GEO_UNSUPPORTED') msg = 'Geolocation is not supported in this browser.';
+      this.notifier.notify(msg);
+    }
+  }
+
+  async onSaveRasterClick() {
+    // Prefer capturing the live Leaflet map into a canvas using leaflet-image on demand
+    try {
+      const map = this.mapView.getMapInstance && this.mapView.getMapInstance();
+      const leafletImage = (typeof window !== 'undefined' && window.leafletImage) ? window.leafletImage : null;
+      if (map && leafletImage) {
+        const canvas = await new Promise((resolve, reject) => {
+          try {
+            leafletImage(map, (err, canvas) => {
+              if (err || !canvas) return reject(err || new Error('Canvas not generated'));
+              resolve(canvas);
+            });
+          } catch (e) {
+            reject(e);
+          }
+        });
+        const outCanvas = this.outputView.showCanvasFromCanvas(canvas);
+        if (outCanvas) {
+          const dataUrl = outCanvas.toDataURL('image/png');
+          const { lat, lon, zoom, width, height } = this.mapView.getViewState();
+          this.savedRaster = {
+            dataUrl,
+            url: null,
+            createdAt: Date.now(),
+            meta: { lat, lon, zoom, width, height, source: 'leaflet-image' }
+          };
+        }
+        return; // success path completed
+      }
+    } catch (e) {
+      // If leaflet-image path failed, fall back to static map below
+    }
+
+    // Fallback: use StaticMapService to fetch a raster and draw it into canvas
+    if (!this.staticMapService || !this.outputView) return;
+    const { lat, lon, zoom, width, height } = this.mapView.getViewState();
+    const scale = this.config.staticMap?.scale || 1;
+    const url = this.staticMapService.getUrl({ lat, lon, zoom, width, height, scale });
+
+    try {
+      const result = await this.outputView.showCanvasFromUrl(url, Math.round(width * scale), Math.round(height * scale));
+      if (result && result.canvas) {
+        const dataUrl = result.canvas.toDataURL('image/png');
+        this.savedRaster = {
+          dataUrl,
+          url,
+          createdAt: Date.now(),
+          meta: { lat, lon, zoom, width, height, scale, source: 'staticmap' }
+        };
+      }
+    } catch (e) {
+      if (this.notifier) this.notifier.notify('Failed to render raster to canvas.');
+    }
+  }
+}

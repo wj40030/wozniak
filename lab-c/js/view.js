@@ -1,0 +1,116 @@
+// View layer: responsible for rendering and UI updates only.
+// Depends on Leaflet (L) and the DOM. No business logic here.
+
+export class MapView {
+  constructor({ containerId = 'map', leaflet = window.L, tileUrl }) {
+    this.containerId = containerId;
+    this.L = leaflet;
+    this.tileUrl = tileUrl || 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+    this.map = null;
+  }
+
+  init() {
+    if (!this.L) throw new Error('Leaflet library is required');
+    this.map = this.L.map(this.containerId);
+    // Enable CORS where supported to allow canvas rendering of tiles
+    this.L.tileLayer(this.tileUrl, { crossOrigin: true }).addTo(this.map);
+  }
+
+  setView(lat, lon, zoom = 17) {
+    if (!this.map) throw new Error('Map is not initialized');
+    this.map.setView([lat, lon], zoom);
+  }
+
+  getViewState() {
+    if (!this.map) throw new Error('Map is not initialized');
+    const center = this.map.getCenter();
+    const zoom = this.map.getZoom();
+    const size = this.map.getSize();
+    return {
+      lat: center.lat,
+      lon: center.lng,
+      zoom,
+      width: size.x,
+      height: size.y
+    };
+  }
+
+  // Expose underlying Leaflet map instance for advanced operations (e.g., leaflet-image)
+  getMapInstance() {
+    return this.map;
+  }
+}
+
+// View responsible for rendering the raster output image in bottom section
+export class OutputView {
+  constructor({ containerId = 'raster-output' } = {}) {
+    this.containerId = containerId;
+    this.container = null;
+  }
+
+  init() {
+    this.container = document.getElementById(this.containerId);
+  }
+
+  showImage(url, alt = 'Saved map raster') {
+    if (!this.container) this.init();
+    if (!this.container) return;
+    // Clear previous content and add img
+    this.container.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = alt;
+    this.container.appendChild(img);
+  }
+
+  // Draws the given URL into a canvas appended to the output container.
+  // Returns a Promise resolving to { canvas, image } when drawing is complete.
+  async showCanvasFromUrl(url, width, height) {
+    if (!this.container) this.init();
+    if (!this.container) return null;
+
+    // Clear previous content
+    this.container.innerHTML = '';
+
+    const img = await new Promise((resolve, reject) => {
+      const image = new Image();
+      image.crossOrigin = 'anonymous';
+      image.onload = () => resolve(image);
+      image.onerror = (e) => reject(e);
+      image.src = url;
+    });
+
+    // Create and size canvas; if width/height not provided, use image dimensions
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const cw = Math.max(1, Math.floor(width || img.naturalWidth || 1));
+    const ch = Math.max(1, Math.floor(height || img.naturalHeight || 1));
+    canvas.width = cw;
+    canvas.height = ch;
+
+    // Draw image scaled to canvas size
+    ctx.drawImage(img, 0, 0, cw, ch);
+
+    this.container.appendChild(canvas);
+
+    return { canvas, image: img };
+  }
+
+  // Appends a new canvas to the output and draws the provided canvas into it.
+  // Returns the created canvas element.
+  showCanvasFromCanvas(sourceCanvas) {
+    if (!this.container) this.init();
+    if (!this.container || !sourceCanvas) return null;
+
+    // Clear previous content
+    this.container.innerHTML = '';
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = sourceCanvas.width;
+    canvas.height = sourceCanvas.height;
+    ctx.drawImage(sourceCanvas, 0, 0);
+    this.container.appendChild(canvas);
+    return canvas;
+  }
+}

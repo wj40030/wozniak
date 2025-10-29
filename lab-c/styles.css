@@ -26,6 +26,7 @@ html, body {
   width: 100%;
   background: #e8f5e9;
   min-height: 0;
+  overflow: auto;
 }
 
 @supports (height: 100dvh) {
@@ -45,15 +46,15 @@ html, body {
     flex: 1;
 }
 
-/* Kontrolki przycisków nad mapą przy dolnej krawędzi lewej górnej części */
+/* Controls above the map */
 .top__left {
-  position: relative; /* umożliwia pozycjonowanie kontrolek wewnątrz */
+  position: relative;
 }
 .controls {
   padding: 8px;
   display: flex;
   justify-content: center;
-  pointer-events: none; /* przepuszcza kliknięcia poza przyciskami */
+  pointer-events: none; /* let clicks pass-through except buttons */
 }
 .controls__list {
   list-style: none;
@@ -61,7 +62,7 @@ html, body {
   padding: 0;
   display: flex;
   gap: 8px;
-  pointer-events: auto; /* pozwala klikać w przyciski */
+  pointer-events: auto; /* allow clicking buttons */
 }
 .controls__list button {
   background: rgba(0,0,0,0.7);
@@ -74,4 +75,17 @@ html, body {
 }
 .controls__list button:hover {
   background: rgba(0,0,0,0.85);
+}
+
+/* Raster output area */
+#raster-output {
+  padding: 12px;
+}
+#raster-output img,
+#raster-output canvas {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
 }
