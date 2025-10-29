@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab C - Layout 3-częściowy</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="dist/leaflet.css" />
+</head>
+<body>
+  <div class="layout">
+    <section class="top">
+      <div class="top__left">
+        <div id="map" aria-label="Mapa" role="region"></div>
+      </div>
+      <div class="top__right">
+      </div>
+    </section>
+    <section class="bottom">
+    </section>
+  </div>
+
+  <script src="dist/leaflet.js"></script>
+  <script>
+    const map = L.map('map');
+
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}').addTo(map);
+
+    const fallback = { lat: 53.447424, lon: 14.4897739, label: 'Szczecin' };
+
+    map.setView([fallback.lat, fallback.lon], 17);
+
+  </script>
+</body>
+</html>
