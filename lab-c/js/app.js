@@ -20,7 +20,7 @@ const config = {
     scale: 1
   },
   rasterGrid: {
-    tilesPerSide: 3,  // x in the requirement: display grid x*x
+    tilesPerSide: 4,  // x in the requirement: display grid x*x
     gapPx: 8,        // margin between tiles in pixels
     randomize: true   // display tiles in random order to avoid resembling the original
   },

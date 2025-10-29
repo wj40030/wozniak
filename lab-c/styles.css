@@ -36,7 +36,7 @@ html, body {
 
 .top__left, .top__right {
   height: 100%;
-    padding-top: 12px;
+    padding-top: 24px;
 }
 .top__left {
     display: flex;
@@ -51,7 +51,7 @@ html, body {
 /* Controls above the map */
 .top__left {
   position: relative;
-    padding: 12px;
+    padding: 24px;
     box-sizing: border-box;
 }
 .controls {
@@ -102,12 +102,23 @@ html, body {
   width: 100%;
 }
 .puzzle-slot {
-  border: 2px dashed #bdbdbd;
-  border-radius: 4px;
   background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.puzzle-slot::after {
+  content: '';
+  display: block;
+    width: 100%;
+    height: 100%;
+    border: 3px solid #bdbdbd;
+}
+.puzzle-slot--empty {
+  border: 2px dashed #ccc;
+}
+.puzzle-slot--filled {
+  border: 2px solid #ccc;
 }
 .puzzle-slot--over {
   border-color: #1976d2;
