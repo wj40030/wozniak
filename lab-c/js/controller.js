@@ -43,8 +43,17 @@ export class AppController {
     }
 
     try {
-      const { latitude, longitude /*, accuracy*/ } = await this.geoService.getCurrentPosition(this.config.geoOptions);
+      const { latitude, longitude, accuracy } = await this.geoService.getCurrentPosition(this.config.geoOptions);
+      // Center the map
       this.mapView.setView(latitude, longitude, this.config.defaultZoom || 17);
+        // Mark the position and show coordinates in a popup
+        const latStr = Number.isFinite(latitude) ? latitude.toFixed(6) : String(latitude);
+        const lonStr = Number.isFinite(longitude) ? longitude.toFixed(6) : String(longitude);
+        const accStr = Number.isFinite(accuracy) ? ` (±${Math.round(accuracy)} m)` : '';
+        const message = `Your location:\n${latStr}, ${lonStr}${accStr}`;
+        if (this.mapView && typeof this.mapView.markPoint === 'function') {
+          this.mapView.markPoint(latitude, longitude, message);
+        }
     } catch (err) {
       let msg = 'Failed to retrieve location.';
       const code = err && typeof err.code === 'number' ? err.code : undefined;

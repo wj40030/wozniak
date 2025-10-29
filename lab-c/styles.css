@@ -51,6 +51,8 @@ html, body {
 /* Controls above the map */
 .top__left {
   position: relative;
+    padding: 12px;
+    box-sizing: border-box;
 }
 .controls {
   padding: 8px;
