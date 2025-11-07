@@ -1,9 +1,11 @@
 // View to render the puzzle grid with correctly ordered slots in the top-right container
 export class PuzzleView {
-  constructor({ containerSelector = '.top__right' } = {}) {
+  constructor({ containerSelector = '.top__right', onComplete } = {}) {
     this.containerSelector = containerSelector;
+    this.onComplete = typeof onComplete === 'function' ? onComplete : null;
     this.container = null;
     this.gridEl = null;
+    this._completedNotified = false;
   }
 
   init() {
@@ -14,6 +16,7 @@ export class PuzzleView {
     if (!this.container) this.init();
     if (this.container) this.container.innerHTML = '';
     this.gridEl = null;
+    this._completedNotified = false;
   }
 
   buildGrid(tiles, tilesPerSide = 3, gapPx = 8) {
@@ -30,6 +33,22 @@ export class PuzzleView {
     grid.style.flexWrap = 'wrap';
     grid.style.alignItems = 'flex-start';
     grid.style.width = '100%';
+
+    const checkCompletion = () => {
+      if (!this.gridEl || this._completedNotified) return;
+      const slots = Array.from(this.gridEl.children);
+      if (slots.length === 0) return;
+      for (const s of slots) {
+        const tile = s.firstElementChild;
+        if (!tile) return; // not filled yet
+        if ((tile.dataset?.index ?? '') !== (s.dataset?.index ?? '')) return; // incorrect placement
+      }
+      // All slots filled with correct tiles
+      this._completedNotified = true;
+      try {
+        if (this.onComplete) this.onComplete();
+      } catch(_) {}
+    };
 
     // Create slots in the correct order with sizes from the corresponding tiles
     tiles.forEach((tile, index) => {
@@ -78,6 +97,9 @@ export class PuzzleView {
         tileEl.style.maxWidth = '100%';
         tileEl.style.height = 'auto';
         slot.appendChild(tileEl);
+
+        // After each drop, check whether puzzle is complete
+        checkCompletion();
       });
 
       grid.appendChild(slot);

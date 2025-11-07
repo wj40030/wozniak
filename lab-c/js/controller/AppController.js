@@ -20,6 +20,8 @@ export class AppController {
     }
     if (this.puzzleView && typeof this.puzzleView.init === 'function') {
       this.puzzleView.init();
+      // Let the Controller handle completion reactions (MVC): View emits, Controller reacts
+      this.puzzleView.onComplete = () => this.handlePuzzleComplete();
     }
     // Set initial fallback view
     const { lat, lon } = this.config.fallbackLocation;
@@ -33,6 +35,17 @@ export class AppController {
     const saveBtn = document.getElementById(this.config.buttons.saveRasterId);
     if (saveBtn) {
       saveBtn.addEventListener('click', () => this.onSaveRasterClick());
+    }
+  }
+
+  handlePuzzleComplete() {
+    if (this.notifier && typeof this.notifier.systemNotify === 'function') {
+      this.notifier.systemNotify('Gratulacje! Ułożyłeś puzzle.', {
+        body: 'Wszystkie elementy są na swoim miejscu.',
+        icon: undefined
+      });
+    } else if (this.notifier && typeof this.notifier.notify === 'function') {
+      this.notifier.notify('Gratulacje! Ułożyłeś puzzle. Wszystkie elementy są na swoim miejscu.');
     }
   }
 
