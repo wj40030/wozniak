@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pogoda – Bieżąca i Prognoza (OpenWeather)</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Pogoda</h1>
+        <p class="lead small">Bieżąca pogoda i 5‑dniowa prognoza z OpenWeather.</p>
+      </header>
+
+      <section class="panel">
+        <label for="cityInput">Miasto lub adres</label>
+        <div class="search">
+          <input id="cityInput" type="text" placeholder="np. Warszawa" autocomplete="off" />
+          <button id="searchBtn" type="button">Pogoda</button>
+        </div>
+        <div id="status" class="small u-mt-8" aria-live="polite"></div>
+        <div class="results" id="results" aria-live="polite"></div>
+      </section>
+
+      <footer class="small u-mt-18">
+        Dane z <a href="https://openweathermap.org/" target="_blank" rel="noreferrer noopener">OpenWeather</a>.
+      </footer>
+    </div>
+
+    <script src="./js/app.js" defer></script>
+  </body>
+  </html>
