@@ -183,6 +183,8 @@
           this.repo.getCurrentByCity(q),
           this.repo.getForecastByCity(q)
         ]);
+        console.log("XMLHttpRequest", current);
+        console.log("FetchRequest", forecast);
 
         this.renderResults(current, forecast);
         this.showStatus('Dane zaktualizowane.');
